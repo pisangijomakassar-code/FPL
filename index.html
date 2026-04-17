@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panahijo — Live FPL Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d14;
+    --bg-2: #11151f;
+    --surface: #181d2a;
+    --surface-2: #1f2535;
+    --border: #262d40;
+    --border-2: #323a52;
+    --text: #f4f1e8;
+    --text-2: #a8aec0;
+    --text-3: #6b7184;
+    --lime: #d4fc4b;
+    --lime-dim: #8fab2e;
+    --coral: #ff6b4a;
+    --gold: #f5c842;
+    --rose: #ff4d6d;
+    --info: #62a8ff;
+    --display: 'Bricolage Grotesque', sans-serif;
+    --body: 'Inter Tight', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--text); font-family: var(--body); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,13,20,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-family: var(--display); font-weight: 800; font-size: 22px;
+    letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px;
+  }
+  .logo-mark {
+    width: 32px; height: 32px; background: var(--lime); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--bg); font-weight: 800; font-size: 16px; transform: rotate(-4deg);
+  }
+  .nav-actions { display: flex; gap: 8px; align-items: center; }
+  .pill { font-family: var(--mono); font-size: 11px; padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); text-transform: uppercase; letter-spacing: 0.08em; }
+  .pill.live { background: rgba(212,252,75,0.12); border-color: rgba(212,252,75,0.3); color: var(--lime); }
+  .pill.live::before { content:''; display:inline-block; width:6px; height:6px; background: var(--lime); border-radius:50%; margin-right:6px; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+  /* HERO / LANDING */
+  .hero { padding: 80px 28px 100px; max-width: 1280px; margin: 0 auto; position: relative; overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 60px; align-items: center; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; color: var(--lime); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 24px; display: inline-flex; align-items:center; gap:10px; }
+  .eyebrow::before { content:''; width: 24px; height:1px; background: var(--lime); display: inline-block; }
+  h1.headline {
+    font-family: var(--display); font-weight: 800; font-size: clamp(48px, 7vw, 96px);
+    line-height: 0.92; letter-spacing: -0.04em; margin-bottom: 28px;
+  }
+  h1.headline .accent { color: var(--lime); font-style: italic; }
+  h1.headline .strike { position: relative; display: inline-block; }
+  .lede { font-size: 18px; line-height: 1.55; color: var(--text-2); max-width: 540px; margin-bottom: 40px; }
+
+  .input-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 28px; position: relative;
+  }
+  .input-card::before {
+    content: ''; position: absolute; inset: -1px; border-radius: 17px;
+    background: linear-gradient(135deg, var(--lime) 0%, transparent 40%);
+    opacity: 0.3; z-index: -1; filter: blur(8px);
+  }
+  .input-label { font-family: var(--mono); font-size: 11px; color: var(--text-3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; display:block; }
+  .input-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  input[type="text"], input[type="number"] {
+    flex: 1; background: var(--bg); border: 1px solid var(--border-2);
+    border-radius: 10px; padding: 14px 16px; color: var(--text);
+    font-family: var(--mono); font-size: 16px; outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus { border-color: var(--lime); }
+  button.primary {
+    background: var(--lime); color: var(--bg); border: none; border-radius: 10px;
+    padding: 14px 24px; font-family: var(--body); font-weight: 700; font-size: 15px;
+    cursor: pointer; transition: transform 0.1s, background 0.15s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  button.primary:hover { background: #c4ed3b; }
+  button.primary:active { transform: scale(0.97); }
+  button.primary:disabled { opacity: 0.5; cursor: wait; }
+  button.ghost {
+    background: transparent; color: var(--text-2); border: 1px solid var(--border-2);
+    border-radius: 10px; padding: 12px 18px; font-family: var(--body); font-weight: 500;
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+  }
+  button.ghost:hover { color: var(--text); border-color: var(--text-3); }
+  .demo-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .demo-link { color: var(--text-3); font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .demo-link:hover { color: var(--lime); }
+
+  /* HERO VISUAL: stat cards floating */
+  .hero-visual { position: relative; height: 480px; }
+  .float-card {
+    position: absolute; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px; box-shadow: 0 20px 40px -20px rgba(0,0,0,0.5);
+  }
+  .fc-1 { top: 20px; left: 0; width: 200px; transform: rotate(-3deg); }
+  .fc-2 { top: 100px; right: 0; width: 220px; transform: rotate(2deg); }
+  .fc-3 { top: 240px; left: 40px; width: 240px; transform: rotate(-1deg); background: var(--lime); color: var(--bg); border-color: transparent; }
+  .fc-4 { top: 320px; right: 30px; width: 180px; transform: rotate(3deg); }
+  .fc-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 8px; }
+  .fc-3 .fc-label { color: rgba(10,13,20,0.6); }
+  .fc-value { font-family: var(--display); font-weight: 700; font-size: 36px; line-height: 1; letter-spacing: -0.02em; }
+  .fc-sub { font-size: 12px; color: var(--text-2); margin-top: 6px; }
+  .fc-3 .fc-sub { color: rgba(10,13,20,0.7); }
+
+  /* SECTION: Features */
+  .features { padding: 60px 28px 80px; max-width: 1280px; margin: 0 auto; border-top: 1px solid var(--border); }
+  .features h2 { font-family: var(--display); font-weight: 700; font-size: 42px; letter-spacing: -0.03em; margin-bottom: 8px; }
+  .features p.sub { color: var(--text-2); margin-bottom: 48px; max-width: 520px; }
+  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .feat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 28px; transition: border-color 0.2s, transform 0.2s;
+  }
+  .feat:hover { border-color: var(--lime); transform: translateY(-2px); }
+  .feat-num { font-family: var(--mono); font-size: 12px; color: var(--lime); margin-bottom: 16px; }
+  .feat h3 { font-family: var(--display); font-weight: 700; font-size: 22px; margin-bottom: 10px; letter-spacing: -0.01em; }
+  .feat p { color: var(--text-2); font-size: 14px; line-height: 1.6; }
+
+  /* DASHBOARD VIEW */
+  .dash { padding: 32px 28px 80px; max-width: 1400px; margin: 0 auto; display: none; }
+  .dash.active { display: block; }
+  .landing.hidden { display: none; }
+  .dash-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+  .dash-title h2 { font-family: var(--display); font-weight: 800; font-size: 52px; letter-spacing: -0.03em; line-height: 1; }
+  .dash-title .manager { color: var(--text-2); font-size: 15px; margin-top: 8px; font-family: var(--mono); }
+  .gw-switcher { display: flex; align-items: center; gap: 12px; }
+  .gw-btn {
+    background: var(--surface); border: 1px solid var(--border); width: 40px; height: 40px;
+    border-radius: 10px; color: var(--text); cursor: pointer; font-size: 18px;
+  }
+  .gw-btn:hover { border-color: var(--lime); }
+  .gw-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .gw-display { font-family: var(--mono); font-size: 14px; padding: 0 12px; min-width: 110px; text-align: center; }
+  .gw-display strong { font-size: 18px; color: var(--lime); }
+
+  /* STATS GRID */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; position: relative; overflow: hidden;
+  }
+  .stat-card.hero-stat { background: var(--lime); color: var(--bg); border-color: transparent; }
+  .stat-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 14px; }
+  .hero-stat .stat-label { color: rgba(10,13,20,0.65); }
+  .stat-value { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1; letter-spacing: -0.025em; }
+  .stat-value .unit { font-size: 18px; color: var(--text-3); margin-left: 4px; }
+  .hero-stat .stat-value .unit { color: rgba(10,13,20,0.6); }
+  .stat-meta { margin-top: 10px; font-size: 13px; color: var(--text-2); display:flex; align-items:center; gap:6px; }
+  .hero-stat .stat-meta { color: rgba(10,13,20,0.7); }
+  .delta { font-family: var(--mono); font-weight: 700; font-size: 12px; padding: 2px 6px; border-radius: 4px; }
+  .delta.up { background: rgba(212,252,75,0.15); color: var(--lime); }
+  .delta.down { background: rgba(255,77,109,0.15); color: var(--rose); }
+  .hero-stat .delta.up { background: rgba(10,13,20,0.15); color: var(--bg); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 28px; overflow-x: auto; }
+  .tab {
+    background: transparent; border: none; color: var(--text-3); padding: 14px 20px;
+    font-family: var(--body); font-weight: 600; font-size: 14px; cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--lime); border-bottom-color: var(--lime); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* SQUAD VIEW (pitch) */
+  .pitch-wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
+  .pitch {
+    background: linear-gradient(180deg, #0e3923 0%, #0a2918 100%);
+    border-radius: 16px; padding: 30px 20px; position: relative;
+    border: 1px solid #1a4530; min-height: 560px;
+  }
+  .pitch-lines { position: absolute; inset: 20px; border: 2px solid rgba(255,255,255,0.08); border-radius: 8px; pointer-events: none; }
+  .pitch-lines::before { content:''; position:absolute; left:0; right:0; top:50%; border-top: 2px solid rgba(255,255,255,0.08); }
+  .pitch-lines::after { content:''; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width: 80px; height: 80px; border: 2px solid rgba(255,255,255,0.08); border-radius:50%; }
+  .row-pos { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; position: relative; flex-wrap: wrap; }
+  .player-card {
+    width: 90px; background: rgba(10,13,20,0.85); border-radius: 8px; overflow: hidden;
+    text-align: center; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.15s;
+    position: relative;
+  }
+  .player-card:hover { transform: translateY(-3px); }
+  .player-card.captain::after { content:'C'; position:absolute; top:4px; left:4px; background: var(--gold); color: var(--bg); width: 18px; height:18px; border-radius:50%; font-size: 10px; font-weight: 800; display:flex; align-items:center; justify-content:center; font-family: var(--mono); }
+  .player-card.vc::after { content:'V'; position:absolute; top:4px; left:4px; background: var(--text-3); color: var(--bg); width: 18px; height:18px; border-radius:50%; font-size: 10px; font-weight: 800; display:flex; align-items:center; justify-content:center; font-family: var(--mono); }
+  .player-shirt { background: var(--surface-2); padding: 8px 4px; font-family: var(--mono); font-size: 10px; color: var(--text-3); }
+  .player-name { padding: 6px 4px; font-size: 11px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-pts { background: var(--lime); color: var(--bg); padding: 4px; font-family: var(--mono); font-weight: 700; font-size: 13px; }
+  .player-pts.zero { background: var(--surface-2); color: var(--text-3); }
+  .player-pts.played { background: var(--lime); }
+  .player-pts.live::after { content:''; display:inline-block; width:5px; height:5px; background: var(--bg); border-radius:50%; margin-left:4px; animation: pulse 1.5s infinite; }
+  .bench { margin-top: 24px; padding-top: 18px; border-top: 1px dashed rgba(255,255,255,0.1); }
+  .bench-label { text-align: center; font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.5); letter-spacing: 0.15em; margin-bottom: 12px; }
+
+  .squad-meta { display: flex; flex-direction: column; gap: 16px; }
+  .meta-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+  .meta-card h4 { font-family: var(--display); font-weight: 700; font-size: 20px; margin-bottom: 16px; letter-spacing: -0.01em; }
+  .meta-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .meta-row:last-child { border-bottom: none; }
+  .meta-row .k { color: var(--text-2); }
+  .meta-row .v { font-family: var(--mono); font-weight: 600; }
+
+  /* LEAGUES */
+  .leagues-input { display: flex; gap: 8px; margin-bottom: 20px; max-width: 400px; }
+  .league-table { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .league-row { display: grid; grid-template-columns: 60px 1fr 100px 100px 100px; padding: 14px 20px; border-bottom: 1px solid var(--border); font-size: 14px; align-items: center; }
+  .league-row:last-child { border-bottom: none; }
+  .league-row.head { background: var(--surface-2); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); padding: 12px 20px; }
+  .league-row.you { background: rgba(212,252,75,0.07); border-left: 3px solid var(--lime); padding-left: 17px; }
+  .rank-badge { font-family: var(--mono); font-weight: 700; font-size: 14px; }
+  .rank-badge.top { color: var(--gold); }
+  .league-pts { font-family: var(--mono); font-weight: 700; text-align: right; }
+  .league-mover { font-family: var(--mono); font-size: 12px; text-align: right; }
+  .mover-up { color: var(--lime); }
+  .mover-down { color: var(--rose); }
+  .mover-flat { color: var(--text-3); }
+
+  /* TRANSFERS */
+  .transfer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .transfer-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+  .transfer-card h4 { font-family: var(--display); font-weight: 700; font-size: 22px; margin-bottom: 6px; letter-spacing: -0.01em; }
+  .transfer-card .sub-h { font-size: 13px; color: var(--text-2); margin-bottom: 20px; }
+  .player-rec { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; padding: 14px; background: var(--bg-2); border-radius: 10px; margin-bottom: 10px; align-items: center; transition: background 0.15s; }
+  .player-rec:hover { background: var(--surface-2); }
+  .pr-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--lime); }
+  .pr-info .pr-name { font-weight: 600; font-size: 14px; }
+  .pr-info .pr-team { font-family: var(--mono); font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .pr-stat { text-align: right; }
+  .pr-stat .pr-form { font-family: var(--mono); font-weight: 700; color: var(--lime); font-size: 16px; }
+  .pr-stat .pr-price { font-family: var(--mono); font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+  /* LOADING / ERROR */
+  .center-state { text-align: center; padding: 80px 20px; }
+  .spinner { width: 48px; height: 48px; border: 3px solid var(--border); border-top-color: var(--lime); border-radius: 50%; margin: 0 auto 20px; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error-box { background: rgba(255,77,109,0.08); border: 1px solid rgba(255,77,109,0.3); color: var(--rose); padding: 16px 20px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; }
+
+  /* FOOTER */
+  footer { padding: 40px 28px; border-top: 1px solid var(--border); margin-top: 40px; text-align: center; color: var(--text-3); font-size: 13px; }
+  footer a { color: var(--text-2); text-decoration: none; }
+  footer a:hover { color: var(--lime); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero-visual { display: none; }
+    .feat-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .pitch-wrap { grid-template-columns: 1fr; }
+    .transfer-grid { grid-template-columns: 1fr; }
+    .league-row { grid-template-columns: 50px 1fr 70px 70px; font-size: 12px; padding: 12px; }
+    .league-row .league-mover { display: none; }
+    .dash-title h2 { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">P</div>
+    <span>Panahijo</span>
+  </div>
+  <div class="nav-actions">
+    <span class="pill" id="gw-pill">GW —</span>
+    <span class="pill live" id="live-pill" style="display:none;">LIVE</span>
+    <button class="ghost" id="back-btn" style="display:none;" onclick="goHome()">← Home</button>
+  </div>
+</header>
+
+<!-- LANDING -->
+<main class="landing" id="landing">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Fantasy Premier League · Live Tracker</div>
+        <h1 class="headline">Track every<br><span class="accent">point</span>. Every<br>gameweek. <span class="strike">Live.</span></h1>
+        <p class="lede">Dashboard FPL lengkap untuk pantau poin tim, bandingkan dengan rival di mini-league, dan dapat saran transfer berdasarkan form pemain. Semua data dari API FPL resmi.</p>
+
+        <div class="input-card">
+          <label class="input-label">Masukkan Team ID kamu</label>
+          <div class="input-row">
+            <input type="number" id="team-id-input" placeholder="contoh: 47683" />
+            <button class="primary" onclick="loadTeam()">Let's Go →</button>
+          </div>
+          <div class="demo-row">
+            <span style="font-size:13px; color: var(--text-3);">Belum punya?</span>
+            <span class="demo-link" onclick="document.getElementById('team-id-input').value='1'; loadTeam();">Cek tim peringkat #1</span>
+            <span style="color: var(--border-2);">·</span>
+            <span class="demo-link" onclick="document.getElementById('team-id-input').value='47683'; loadTeam();">Demo: 47683</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="float-card fc-1">
+          <div class="fc-label">Total Points</div>
+          <div class="fc-value">2,147</div>
+          <div class="fc-sub">↑ 67 this GW</div>
+        </div>
+        <div class="float-card fc-2">
+          <div class="fc-label">Overall Rank</div>
+          <div class="fc-value">142k</div>
+          <div class="fc-sub">Top 2.3%</div>
+        </div>
+        <div class="float-card fc-3">
+          <div class="fc-label">Live GW Score</div>
+          <div class="fc-value">82 pts</div>
+          <div class="fc-sub">3 players to play</div>
+        </div>
+        <div class="float-card fc-4">
+          <div class="fc-label">Mini-League</div>
+          <div class="fc-value">#3</div>
+          <div class="fc-sub">↑ 2 places</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>Semua yang kamu butuhkan,<br>di satu tempat.</h2>
+    <p class="sub">Tiga tool inti untuk FPL manager serius. Tanpa fluff.</p>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="feat-num">01</div>
+        <h3>Live Points Tracking</h3>
+        <p>Pantau skor tim kamu update real-time setiap kali pemain mencetak poin. Lihat siapa yang masih main, siapa yang sudah selesai, dan total poin live.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">02</div>
+        <h3>Mini-League Battle</h3>
+        <p>Bandingkan posisi kamu dengan teman & rival di mini-league. Lihat siapa naik, siapa turun, dan jarak poin ke peringkat atas.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">03</div>
+        <h3>Smart Transfer Tips</h3>
+        <p>Rekomendasi pemain berdasarkan form 5 GW terakhir, value (poin per juta), dan ownership. Plus saran differential pick.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- DASHBOARD -->
+<main class="dash" id="dash">
+  <div id="dash-loading" class="center-state">
+    <div class="spinner"></div>
+    <p style="color: var(--text-2);">Mengambil data dari FPL API...</p>
+  </div>
+
+  <div id="dash-error" style="display:none;"></div>
+
+  <div id="dash-content" style="display:none;">
+    <!-- Header -->
+    <div class="dash-header">
+      <div class="dash-title">
+        <h2 id="team-name">—</h2>
+        <div class="manager" id="manager-name">—</div>
+      </div>
+      <div class="gw-switcher">
+        <button class="gw-btn" id="gw-prev" onclick="changeGW(-1)">‹</button>
+        <div class="gw-display">GW <strong id="gw-num">—</strong></div>
+        <button class="gw-btn" id="gw-next" onclick="changeGW(1)">›</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card hero-stat">
+        <div class="stat-label">GW Points</div>
+        <div class="stat-value" id="stat-gw">—<span class="unit">pts</span></div>
+        <div class="stat-meta" id="stat-gw-meta">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Points</div>
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-meta" id="stat-total-meta">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Overall Rank</div>
+        <div class="stat-value" id="stat-rank">—</div>
+        <div class="stat-meta" id="stat-rank-meta">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Team Value</div>
+        <div class="stat-value" id="stat-value">—<span class="unit">m</span></div>
+        <div class="stat-meta" id="stat-value-meta">—</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="squad" onclick="switchTab('squad')">Squad</button>
+      <button class="tab" data-tab="leagues" onclick="switchTab('leagues')">Mini-Leagues</button>
+      <button class="tab" data-tab="transfers" onclick="switchTab('transfers')">Transfer Tips</button>
+      <button class="tab" data-tab="history" onclick="switchTab('history')">History</button>
+    </div>
+
+    <!-- SQUAD -->
+    <div class="tab-content active" id="tab-squad">
+      <div class="pitch-wrap">
+        <div class="pitch">
+          <div class="pitch-lines"></div>
+          <div class="row-pos" id="pos-gk"></div>
+          <div class="row-pos" id="pos-def"></div>
+          <div class="row-pos" id="pos-mid"></div>
+          <div class="row-pos" id="pos-fwd"></div>
+          <div class="bench">
+            <div class="bench-label">— BENCH —</div>
+            <div class="row-pos" id="pos-bench"></div>
+          </div>
+        </div>
+        <div class="squad-meta">
+          <div class="meta-card">
+            <h4>Captaincy</h4>
+            <div class="meta-row"><span class="k">Captain</span><span class="v" id="meta-cap">—</span></div>
+            <div class="meta-row"><span class="k">Vice-Captain</span><span class="v" id="meta-vc">—</span></div>
+            <div class="meta-row"><span class="k">Captain Points</span><span class="v" id="meta-cap-pts">—</span></div>
+            <div class="meta-row"><span class="k">Active Chip</span><span class="v" id="meta-chip">None</span></div>
+          </div>
+          <div class="meta-card">
+            <h4>Gameweek Summary</h4>
+            <div class="meta-row"><span class="k">Players Played</span><span class="v" id="meta-played">—</span></div>
+            <div class="meta-row"><span class="k">Players To Play</span><span class="v" id="meta-toplay">—</span></div>
+            <div class="meta-row"><span class="k">Bench Points</span><span class="v" id="meta-bench">—</span></div>
+            <div class="meta-row"><span class="k">Transfer Cost</span><span class="v" id="meta-cost">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEAGUES -->
+    <div class="tab-content" id="tab-leagues">
+      <div style="margin-bottom: 32px;">
+        <h3 style="font-family: var(--display); font-weight:700; font-size: 24px; margin-bottom: 8px;">Mini-leagues kamu</h3>
+        <p style="color: var(--text-2); font-size: 14px; margin-bottom: 20px;">Pilih league untuk lihat klasemen lengkap.</p>
+        <div id="my-leagues"></div>
+      </div>
+      <div id="league-detail"></div>
+    </div>
+
+    <!-- TRANSFERS -->
+    <div class="tab-content" id="tab-transfers">
+      <div class="transfer-grid">
+        <div class="transfer-card">
+          <h4>🔥 In-Form Players</h4>
+          <p class="sub-h">Pemain dengan form tertinggi 5 GW terakhir</p>
+          <div id="rec-form"></div>
+        </div>
+        <div class="transfer-card">
+          <h4>💎 Best Value</h4>
+          <p class="sub-h">Poin per juta tertinggi musim ini</p>
+          <div id="rec-value"></div>
+        </div>
+        <div class="transfer-card">
+          <h4>🎯 Differentials</h4>
+          <p class="sub-h">Ownership rendah, performa tinggi</p>
+          <div id="rec-diff"></div>
+        </div>
+        <div class="transfer-card">
+          <h4>⚠️ Sell Candidates</h4>
+          <p class="sub-h">Pemain di tim kamu yang underperform</p>
+          <div id="rec-sell"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="tab-content" id="tab-history">
+      <div class="meta-card">
+        <h4>Season Progress</h4>
+        <div style="overflow-x: auto;">
+          <table id="history-table" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead>
+              <tr style="text-align: left; color: var(--text-3); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;">
+                <th style="padding: 10px 12px; border-bottom: 1px solid var(--border);">GW</th>
+                <th style="padding: 10px 12px; border-bottom: 1px solid var(--border);">Points</th>
+                <th style="padding: 10px 12px; border-bottom: 1px solid var(--border);">Avg</th>
+                <th style="padding: 10px 12px; border-bottom: 1px solid var(--border); text-align:right;">Overall Rank</th>
+                <th style="padding: 10px 12px; border-bottom: 1px solid var(--border); text-align:right;">Value</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <p>Built with ⚽ data dari <a href="https://fantasy.premierleague.com/" target="_blank">Fantasy Premier League</a> official API.</p>
+  <p style="margin-top:8px;">Bukan website resmi Premier League. For educational purposes.</p>
+</footer>
+
+<script>
+// ============================================================
+// GW Tracker — FPL Dashboard
+// Uses official FPL API via CORS proxy
+// ============================================================
+
+// Uses own backend proxy at /api/fpl (Vercel serverless)
+// No CORS issues, no rate limits, no third-party dependency
+
+// Global state
+const state = {
+  teamId: null,
+  currentGW: null,
+  maxGW: null,
+  bootstrap: null,
+  entry: null,
+  history: null,
+  picks: null,
+  liveData: null,
+  leagues: [],
+};
+
+// ============================================================
+// API Helpers
+// ============================================================
+
+async function fpl(path) {
+  // Call our own serverless backend — no CORS issues
+  const res = await fetch(`/api/fpl?path=${encodeURIComponent(path)}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Server error ${res.status}`);
+  }
+  return res.json();
+}
+
+// ============================================================
+// Main Loaders
+// ============================================================
+
+async function loadTeam() {
+  const input = document.getElementById('team-id-input');
+  const id = parseInt(input.value);
+  if (!id || id < 1) {
+    alert('Tolong masukkan Team ID yang valid (angka).');
+    return;
+  }
+
+  state.teamId = id;
+  showDashboard();
+  showLoading();
+
+  try {
+    // Load bootstrap (cached) + entry + history in parallel
+    const [bootstrap, entry, history] = await Promise.all([
+      state.bootstrap || fpl('bootstrap-static/'),
+      fpl(`entry/${id}/`),
+      fpl(`entry/${id}/history/`),
+    ]);
+
+    state.bootstrap = bootstrap;
+    state.entry = entry;
+    state.history = history;
+
+    // Determine current gameweek
+    const currentEvent = bootstrap.events.find(e => e.is_current) ||
+                         bootstrap.events.find(e => e.is_next) ||
+                         bootstrap.events[bootstrap.events.length - 1];
+    state.currentGW = currentEvent.id;
+    state.maxGW = Math.min(
+      bootstrap.events.find(e => e.is_current)?.id || bootstrap.events[bootstrap.events.length-1].id,
+      entry.current_event || currentEvent.id
+    );
+
+    // Update GW pill
+    document.getElementById('gw-pill').textContent = `GW ${state.currentGW}`;
+    if (currentEvent.is_current && !currentEvent.finished) {
+      document.getElementById('live-pill').style.display = 'inline-block';
+    }
+
+    await loadGameweek(state.maxGW);
+    showContent();
+  } catch (err) {
+    console.error(err);
+    showError(`Gagal memuat data tim. ${err.message}. Coba cek Team ID atau koneksi internet kamu.`);
+  }
+}
+
+async function loadGameweek(gw) {
+  state.currentGW = gw;
+  document.getElementById('gw-num').textContent = gw;
+
+  // Fetch picks + live in parallel
+  const [picks, liveData] = await Promise.all([
+    fpl(`entry/${state.teamId}/event/${gw}/picks/`),
+    fpl(`event/${gw}/live/`),
+  ]);
+
+  state.picks = picks;
+  state.liveData = liveData;
+
+  // Render everything
+  renderStats();
+  renderSquad();
+  renderTransfers();
+  renderHistory();
+  renderLeaguesList();
+
+  // Update GW button states
+  document.getElementById('gw-prev').disabled = gw <= 1;
+  document.getElementById('gw-next').disabled = gw >= state.maxGW;
+}
+
+async function changeGW(delta) {
+  const newGW = state.currentGW + delta;
+  if (newGW < 1 || newGW > state.maxGW) return;
+  showLoading();
+  try {
+    await loadGameweek(newGW);
+    showContent();
+  } catch (err) {
+    showError(`Gagal memuat GW ${newGW}: ${err.message}`);
+  }
+}
+
+// ============================================================
+// Renderers
+// ============================================================
+
+function renderStats() {
+  const { entry, history, picks, liveData, bootstrap, currentGW } = state;
+
+  // GW points (live calculation)
+  const livePts = calcLivePoints();
+  const officialGwPts = picks.entry_history?.points || 0;
+  const gwPts = (currentGW === entry.current_event && !bootstrap.events.find(e => e.id === currentGW).finished)
+    ? livePts : officialGwPts;
+
+  document.getElementById('stat-gw').innerHTML = `${gwPts}<span class="unit">pts</span>`;
+  const avgGw = bootstrap.events.find(e => e.id === currentGW)?.average_entry_score || 0;
+  const diff = gwPts - avgGw;
+  document.getElementById('stat-gw-meta').innerHTML =
+    `Avg ${avgGw} <span class="delta ${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : ''}${diff}</span>`;
+
+  // Total points
+  const total = (entry.summary_overall_points || 0);
+  document.getElementById('stat-total').textContent = total.toLocaleString();
+  const lastGwHist = history.current[history.current.length - 1];
+  if (lastGwHist) {
+    document.getElementById('stat-total-meta').textContent = `Best GW: ${Math.max(...history.current.map(g=>g.points))} pts`;
+  }
+
+  // Overall rank
+  const rank = entry.summary_overall_rank;
+  document.getElementById('stat-rank').textContent = rank ? formatRank(rank) : '—';
+  const totalPlayers = bootstrap.total_players || 11000000;
+  const pct = rank ? ((rank / totalPlayers) * 100).toFixed(2) : '—';
+  document.getElementById('stat-rank-meta').textContent = `Top ${pct}%`;
+
+  // Team value
+  const tv = ((picks.entry_history?.value || 1000) / 10).toFixed(1);
+  const bank = ((picks.entry_history?.bank || 0) / 10).toFixed(1);
+  document.getElementById('stat-value').innerHTML = `£${tv}<span class="unit">m</span>`;
+  document.getElementById('stat-value-meta').textContent = `Bank: £${bank}m`;
+
+  // Header
+  document.getElementById('team-name').textContent = entry.name;
+  document.getElementById('manager-name').textContent =
+    `${entry.player_first_name} ${entry.player_last_name} · ${entry.player_region_name || ''}`;
+}
+
+function calcLivePoints() {
+  if (!state.picks || !state.liveData) return 0;
+  let total = 0;
+  state.picks.picks.forEach(pick => {
+    if (pick.position > 11) return; // bench
+    const live = state.liveData.elements.find(e => e.id === pick.element);
+    const pts = live?.stats?.total_points || 0;
+    total += pts * pick.multiplier;
+  });
+  // Subtract transfer cost
+  total -= (state.picks.entry_history?.event_transfers_cost || 0);
+  return total;
+}
+
+function getPlayer(id) {
+  return state.bootstrap.elements.find(e => e.id === id);
+}
+
+function getTeam(teamId) {
+  return state.bootstrap.teams.find(t => t.id === teamId);
+}
+
+function getLivePts(elementId) {
+  const live = state.liveData.elements.find(e => e.id === elementId);
+  return live?.stats?.total_points || 0;
+}
+
+function getMinutes(elementId) {
+  const live = state.liveData.elements.find(e => e.id === elementId);
+  return live?.stats?.minutes || 0;
+}
+
+function renderSquad() {
+  const positions = { 1: [], 2: [], 3: [], 4: [] }; // GK, DEF, MID, FWD
+  const bench = [];
+
+  state.picks.picks.forEach(pick => {
+    const player = getPlayer(pick.element);
+    if (!player) return;
+    const enriched = { ...player, ...pick, livePts: getLivePts(pick.element), minutes: getMinutes(pick.element) };
+    if (pick.position <= 11) {
+      positions[player.element_type].push(enriched);
+    } else {
+      bench.push(enriched);
+    }
+  });
+
+  document.getElementById('pos-gk').innerHTML = positions[1].map(playerCardHTML).join('');
+  document.getElementById('pos-def').innerHTML = positions[2].map(playerCardHTML).join('');
+  document.getElementById('pos-mid').innerHTML = positions[3].map(playerCardHTML).join('');
+  document.getElementById('pos-fwd').innerHTML = positions[4].map(playerCardHTML).join('');
+  document.getElementById('pos-bench').innerHTML = bench.map(playerCardHTML).join('');
+
+  // Squad meta
+  const captain = state.picks.picks.find(p => p.is_captain);
+  const vc = state.picks.picks.find(p => p.is_vice_captain);
+  const capPlayer = captain ? getPlayer(captain.element) : null;
+  const vcPlayer = vc ? getPlayer(vc.element) : null;
+  document.getElementById('meta-cap').textContent = capPlayer ? `${capPlayer.web_name}` : '—';
+  document.getElementById('meta-vc').textContent = vcPlayer ? `${vcPlayer.web_name}` : '—';
+  const capPts = captain ? getLivePts(captain.element) * captain.multiplier : 0;
+  document.getElementById('meta-cap-pts').textContent = `${capPts} pts`;
+  document.getElementById('meta-chip').textContent = state.picks.active_chip ?
+    chipName(state.picks.active_chip) : 'None';
+
+  // GW summary
+  const allPicks = state.picks.picks.filter(p => p.position <= 11);
+  const played = allPicks.filter(p => getMinutes(p.element) > 0).length;
+  const toplay = 11 - played;
+  document.getElementById('meta-played').textContent = `${played}/11`;
+  document.getElementById('meta-toplay').textContent = `${toplay}`;
+  const benchPts = state.picks.picks.filter(p => p.position > 11).reduce((s, p) => s + getLivePts(p.element), 0);
+  document.getElementById('meta-bench').textContent = `${benchPts} pts`;
+  const cost = state.picks.entry_history?.event_transfers_cost || 0;
+  document.getElementById('meta-cost').textContent = cost > 0 ? `-${cost} pts` : '0 pts';
+}
+
+function chipName(chip) {
+  const map = { wildcard: 'Wildcard', '3xc': 'Triple Captain', bboost: 'Bench Boost', freehit: 'Free Hit' };
+  return map[chip] || chip;
+}
+
+function playerCardHTML(p) {
+  const team = getTeam(p.team);
+  const pts = p.livePts;
+  const played = p.minutes > 0;
+  const isLive = false; // could enhance later
+  const ptsClass = !played ? 'zero' : 'played';
+  const cardClass = p.is_captain ? 'captain' : (p.is_vice_captain ? 'vc' : '');
+  return `
+    <div class="player-card ${cardClass}" title="${p.first_name} ${p.second_name} (${team?.short_name})">
+      <div class="player-shirt">${team?.short_name || '—'}</div>
+      <div class="player-name">${p.web_name}</div>
+      <div class="player-pts ${ptsClass}">${pts * (p.multiplier || 1)}</div>
+    </div>
+  `;
+}
+
+function renderTransfers() {
+  const players = state.bootstrap.elements;
+
+  // In-form: highest 'form' score, played enough minutes
+  const inForm = [...players]
+    .filter(p => parseFloat(p.form) > 0 && p.minutes > 200 && p.status === 'a')
+    .sort((a, b) => parseFloat(b.form) - parseFloat(a.form))
+    .slice(0, 5);
+
+  // Best value: points_per_million
+  const value = [...players]
+    .filter(p => p.minutes > 500 && p.status === 'a')
+    .map(p => ({ ...p, ppm: p.total_points / (p.now_cost / 10) }))
+    .sort((a, b) => b.ppm - a.ppm)
+    .slice(0, 5);
+
+  // Differentials: low ownership but good form
+  const diff = [...players]
+    .filter(p => parseFloat(p.selected_by_percent) < 5 && parseFloat(p.form) > 4 && p.status === 'a')
+    .sort((a, b) => parseFloat(b.form) - parseFloat(a.form))
+    .slice(0, 5);
+
+  // Sell candidates from user's team
+  const myPicks = state.picks.picks.map(p => p.element);
+  const sell = players
+    .filter(p => myPicks.includes(p.id))
+    .map(p => ({ ...p, ppg: parseFloat(p.points_per_game) }))
+    .filter(p => parseFloat(p.form) < 3 || (p.minutes > 200 && p.ppg < 3))
+    .sort((a, b) => parseFloat(a.form) - parseFloat(b.form))
+    .slice(0, 5);
+
+  document.getElementById('rec-form').innerHTML = inForm.map(playerRecHTML).join('') ||
+    '<p style="color:var(--text-3); font-size:13px; text-align:center; padding: 20px;">Tidak ada data</p>';
+  document.getElementById('rec-value').innerHTML = value.map(p => playerRecHTML(p, 'value')).join('');
+  document.getElementById('rec-diff').innerHTML = diff.map(p => playerRecHTML(p, 'diff')).join('') ||
+    '<p style="color:var(--text-3); font-size:13px; text-align:center; padding: 20px;">Belum ada differential menonjol</p>';
+  document.getElementById('rec-sell').innerHTML = sell.map(p => playerRecHTML(p, 'sell')).join('') ||
+    '<p style="color:var(--text-3); font-size:13px; text-align:center; padding: 20px;">Semua pemain kamu performa bagus 🔥</p>';
+}
+
+function playerRecHTML(p, mode = 'form') {
+  const team = getTeam(p.team);
+  const initials = p.web_name.substring(0, 2).toUpperCase();
+  const price = (p.now_cost / 10).toFixed(1);
+  let primary, primaryLabel;
+  if (mode === 'value') {
+    primary = ((p.total_points / (p.now_cost / 10)).toFixed(1));
+    primaryLabel = `${p.total_points} pts`;
+  } else if (mode === 'diff') {
+    primary = `${p.selected_by_percent}%`;
+    primaryLabel = `Form ${p.form}`;
+  } else if (mode === 'sell') {
+    primary = p.form;
+    primaryLabel = `£${price}m`;
+  } else {
+    primary = p.form;
+    primaryLabel = `£${price}m`;
+  }
+  return `
+    <div class="player-rec">
+      <div class="pr-avatar">${initials}</div>
+      <div class="pr-info">
+        <div class="pr-name">${p.web_name}</div>
+        <div class="pr-team">${team?.short_name || '—'} · ${posLabel(p.element_type)}</div>
+      </div>
+      <div class="pr-stat">
+        <div class="pr-form">${primary}</div>
+        <div class="pr-price">${primaryLabel}</div>
+      </div>
+    </div>
+  `;
+}
+
+function posLabel(type) {
+  return { 1: 'GK', 2: 'DEF', 3: 'MID', 4: 'FWD' }[type] || '';
+}
+
+function renderHistory() {
+  const tbody = document.getElementById('history-body');
+  const rows = [...state.history.current].reverse().map(g => {
+    const event = state.bootstrap.events.find(e => e.id === g.event);
+    const avg = event?.average_entry_score || 0;
+    const diff = g.points - avg;
+    return `
+      <tr style="border-bottom: 1px solid var(--border);">
+        <td style="padding: 12px; font-family: var(--mono); color: var(--text-2);">GW ${g.event}</td>
+        <td style="padding: 12px; font-family: var(--mono); font-weight: 700; font-size: 15px;">
+          ${g.points}
+          <span class="delta ${diff >= 0 ? 'up' : 'down'}" style="margin-left: 6px;">
+            ${diff >= 0 ? '+' : ''}${diff}
+          </span>
+        </td>
+        <td style="padding: 12px; font-family: var(--mono); color: var(--text-3);">${avg}</td>
+        <td style="padding: 12px; text-align: right; font-family: var(--mono);">${formatRank(g.overall_rank)}</td>
+        <td style="padding: 12px; text-align: right; font-family: var(--mono); color: var(--text-2);">£${(g.value/10).toFixed(1)}m</td>
+      </tr>
+    `;
+  }).join('');
+  tbody.innerHTML = rows;
+}
+
+function renderLeaguesList() {
+  const classic = state.entry.leagues?.classic || [];
+  // Filter out global leagues (very large), keep mini-leagues
+  const mini = classic.filter(l => l.league_type !== 's' || l.entry_rank < 1000000).slice(0, 10);
+
+  const html = mini.map(l => `
+    <div class="player-rec" style="cursor: pointer;" onclick="loadLeague(${l.id}, '${l.name.replace(/'/g, "\\'")}')">
+      <div class="pr-avatar">${l.entry_rank || '?'}</div>
+      <div class="pr-info">
+        <div class="pr-name">${l.name}</div>
+        <div class="pr-team">${l.entry_last_rank ? `Last GW: #${l.entry_last_rank}` : 'New entry'}</div>
+      </div>
+      <div class="pr-stat">
+        <div class="pr-form">→</div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('my-leagues').innerHTML = html ||
+    '<p style="color:var(--text-3); font-size:13px;">Tidak ada mini-league.</p>';
+}
+
+async function loadLeague(leagueId, leagueName) {
+  const detail = document.getElementById('league-detail');
+  detail.innerHTML = '<div class="center-state"><div class="spinner"></div></div>';
+  try {
+    const data = await fpl(`leagues-classic/${leagueId}/standings/`);
+    const standings = data.standings.results.slice(0, 25);
+    detail.innerHTML = `
+      <h3 style="font-family: var(--display); font-weight:700; font-size: 22px; margin: 32px 0 16px; letter-spacing:-0.01em;">
+        ${data.league.name}
+      </h3>
+      <div class="league-table">
+        <div class="league-row head">
+          <div>Rank</div>
+          <div>Manager / Team</div>
+          <div style="text-align:right;">GW</div>
+          <div style="text-align:right;">Total</div>
+          <div style="text-align:right;">Movement</div>
+        </div>
+        ${standings.map(s => {
+          const isYou = s.entry === state.teamId;
+          const move = s.last_rank - s.rank;
+          const moveClass = move > 0 ? 'mover-up' : (move < 0 ? 'mover-down' : 'mover-flat');
+          const moveSym = move > 0 ? `▲ ${move}` : (move < 0 ? `▼ ${Math.abs(move)}` : '—');
+          return `
+            <div class="league-row ${isYou ? 'you' : ''}">
+              <div class="rank-badge ${s.rank <= 3 ? 'top' : ''}">#${s.rank}</div>
+              <div>
+                <div style="font-weight:600;">${s.player_name}</div>
+                <div style="font-size: 12px; color: var(--text-3); margin-top: 2px;">${s.entry_name}</div>
+              </div>
+              <div class="league-pts" style="color: var(--text-2);">${s.event_total}</div>
+              <div class="league-pts">${s.total}</div>
+              <div class="league-mover ${moveClass}">${moveSym}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } catch (err) {
+    detail.innerHTML = `<div class="error-box">Gagal memuat league: ${err.message}</div>`;
+  }
+}
+
+// ============================================================
+// UI Helpers
+// ============================================================
+
+function formatRank(n) {
+  if (!n) return '—';
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + 'k';
+  return n.toLocaleString();
+}
+
+function showDashboard() {
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('dash').classList.add('active');
+  document.getElementById('back-btn').style.display = 'inline-flex';
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  document.getElementById('landing').classList.remove('hidden');
+  document.getElementById('dash').classList.remove('active');
+  document.getElementById('back-btn').style.display = 'none';
+  document.getElementById('live-pill').style.display = 'none';
+  document.getElementById('gw-pill').textContent = 'GW —';
+  window.scrollTo(0, 0);
+}
+
+function showLoading() {
+  document.getElementById('dash-loading').style.display = 'block';
+  document.getElementById('dash-error').style.display = 'none';
+  document.getElementById('dash-content').style.display = 'none';
+}
+
+function showContent() {
+  document.getElementById('dash-loading').style.display = 'none';
+  document.getElementById('dash-error').style.display = 'none';
+  document.getElementById('dash-content').style.display = 'block';
+}
+
+function showError(msg) {
+  document.getElementById('dash-loading').style.display = 'none';
+  document.getElementById('dash-content').style.display = 'none';
+  const el = document.getElementById('dash-error');
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="error-box">${msg}</div>
+    <button class="ghost" onclick="goHome()">← Kembali ke Home</button>
+  `;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === `tab-${tab}`));
+}
+
+// Allow Enter key on input
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('team-id-input');
+  input.addEventListener('keypress', e => {
+    if (e.key === 'Enter') loadTeam();
+  });
+});
+
+</script>
+</body>
+</html>
